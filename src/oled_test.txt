@@ -1,0 +1,93 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+// OLED display settings
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+#define SCREEN_ADDRESS 0x3C
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+void setup() {
+  Serial.begin(115200);
+  delay(2000);
+  
+  Serial.println(F("\n\n=== OLED Diagnostic Test ==="));
+  
+  // Initialize I2C
+  Wire.begin();
+  Serial.println(F("I2C initialized"));
+  
+  // Scan for I2C devices
+  Serial.println(F("Scanning I2C bus..."));
+  byte error, address;
+  int devicesFound = 0;
+  
+  for(address = 1; address < 127; address++) {
+    Wire.beginTransmission(address);
+    error = Wire.endTransmission();
+    
+    if (error == 0) {
+      Serial.print(F("I2C device found at 0x"));
+      if (address < 16) Serial.print("0");
+      Serial.println(address, HEX);
+      devicesFound++;
+    }
+  }
+  
+  if (devicesFound == 0) {
+    Serial.println(F("ERROR: No I2C devices found!"));
+    Serial.println(F("Check your wiring:"));
+    Serial.println(F("  SDA -> GPIO 21"));
+    Serial.println(F("  SCL -> GPIO 22"));
+    Serial.println(F("  VCC -> 3.3V"));
+    Serial.println(F("  GND -> GND"));
+    for(;;);
+  } else {
+    Serial.printf("Found %d I2C device(s)\n", devicesFound);
+  }
+  
+  // Try to initialize OLED at 0x3C
+  Serial.println(F("\nInitializing OLED at 0x3C..."));
+  if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    Serial.println(F("OLED init FAILED at 0x3C"));
+    
+    // Try alternate address 0x3D
+    Serial.println(F("Trying alternate address 0x3D..."));
+    if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3D)) {
+      Serial.println(F("OLED init FAILED at 0x3D too"));
+      Serial.println(F("ERROR: Cannot initialize OLED"));
+      for(;;);
+    } else {
+      Serial.println(F("SUCCESS: OLED initialized at 0x3D"));
+    }
+  } else {
+    Serial.println(F("SUCCESS: OLED initialized at 0x3C"));
+  }
+  
+  // Test display
+  display.setTextColor(SSD1306_WHITE);
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setCursor(0, 0);
+  display.println(F("OLED OK!"));
+  display.setTextSize(1);
+  display.println();
+  display.println(F("Display is"));
+  display.println(F("working!"));
+  display.display();
+  
+  Serial.println(F("OLED test complete - display should show text now"));
+  Serial.println(F("If you see nothing, check connections and power"));
+}
+
+void loop() {
+  // Blink a test pattern
+  delay(2000);
+  display.invertDisplay(true);
+  delay(500);
+  display.invertDisplay(false);
+}
