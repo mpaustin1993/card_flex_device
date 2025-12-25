@@ -59,7 +59,7 @@ void fetchCardData() {
       display.println(rarity);
       display.println();
       display.setTextSize(2);
-      display.printf("$%.0f", price);
+      display.printf("$%.2f", price);
       display.display();
     } else {
       Serial.printf("JSON Error: %s\n", error.c_str());
