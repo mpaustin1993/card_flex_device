@@ -101,11 +101,20 @@ void setup() {
   // WiFiManager - auto creates AP if no saved credentials
   WiFiManager wm;
   
-  // Uncomment to reset saved WiFi credentials (for testing)
-  // wm.resetSettings();
+  // Pokemon-themed colors for captive portal
+  const char* customCSS = "<style>"
+    "h1{background:#FFDE00;color:#000;padding:15px;margin:-8px -8px 20px -8px;}"
+    "button{background:#FFDE00;color:#000;border:none;}"
+    "button:hover{background:#FFC700;}"
+    "</style>";
   
-  // Try to connect to saved WiFi, or start AP for configuration
-  bool res = wm.autoConnect("ESP32-Setup", "password123");
+  wm.setCustomHeadElement(customCSS);
+  
+  // Uncomment to reset saved WiFi credentials (for testing)
+  wm.resetSettings();
+  
+  // Try to connect to saved WiFi, or start AP for configuration (no password)
+  bool res = wm.autoConnect("Card Flex");
   
   if(!res) {
     Serial.println(F("Failed to connect"));
